@@ -9,7 +9,8 @@
     "typecheck": "vue-tsc --noEmit -p tsconfig.json --composite false",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix",
     "format": "prettier --check . --ignore-path .gitignore",
-    "test": "vitest run"
+    "test": "vitest run",
+    "export:scenario-a-zoom": "node scripts/export-scenario-a-zoom.mjs"
   },
   "dependencies": {
     "@thi.ng/distance-transform": "^1.0.33",
@@ -48,6 +49,7 @@
     "eslint-plugin-vue": "^10.8.0",
     "happy-dom": "^20.7.0",
     "npm-run-all": "^4.1.5",
+    "playwright": "1.65.1",
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.7.2",
     "stylelint": "^17.4.0",

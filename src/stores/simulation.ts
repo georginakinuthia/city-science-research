@@ -193,6 +193,9 @@ export const useSimulationStore = defineStore('simulation', () => {
         totalPersonalZoneSteps: 0,
         totalSocialZoneSteps: 0,
         currentAgents: 0,
+        activeExposureCount: 0,
+        exposureRatePer100Agents: 0,
+        cumulativeExposureEvents: 0,
         currentShopping: 0,
         currentWaiting: 0,
       }
@@ -210,6 +213,9 @@ export const useSimulationStore = defineStore('simulation', () => {
       totalPersonalZoneSteps: stats.totalPersonalZoneSteps,
       totalSocialZoneSteps: stats.totalSocialZoneSteps,
       currentAgents: stats.currentAgents,
+      activeExposureCount: stats.activeExposureCount,
+      exposureRatePer100Agents: stats.exposureRatePer100Agents,
+      cumulativeExposureEvents: stats.cumulativeExposureEvents,
       currentShopping: stats.currentShopping,
       currentWaiting: stats.currentWaiting,
     }

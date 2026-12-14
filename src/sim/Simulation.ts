@@ -21,7 +21,7 @@
 
 import { booleanPointInPolygon } from '@turf/turf'
 
-import { GEOMETRY, MAX_AGENTS, ORCA, TACUBAYA_CROWD } from '../config'
+import { CRIME_RISK_MARKER, CROWD_EXPOSURE, GEOMETRY, MAX_AGENTS, ORCA, TACUBAYA_CROWD } from '../config'
 import { SpatialHashGrid } from '../models/orca'
 import {
   computeEdgePenalties,
@@ -39,6 +39,7 @@ import type { ScenarioContainer } from './scenarioGen'
 // `setBehaviorParams` in the Pinia adapter (main thread) or by the worker.
 import {
   advanceAgent as pureAdvanceAgent,
+  getAgentLocalDensityPerSquareMeter,
   getBaseDeltaTime,
   getMinAgentSpacing,
   initialiseAgent as pureInitialiseAgent,
@@ -201,6 +202,7 @@ export class Simulation {
   pedAlive!: Uint8Array            // 0 = dead, 1 = alive
   pedX!: Float32Array
   pedY!: Float32Array
+  private pedCrimeExposed!: Uint8Array
   pedCellIdx!: Int32Array          // -1 when off-grid
 
   pedHeading!: Float32Array        // compass degrees
@@ -245,6 +247,14 @@ export class Simulation {
   private hasDead: boolean = false
 
   // --- Per-scenario stats (ex-MapModel fields) ---
+  activeExposureCount = 0
+  cumulativeExposureEvents = 0
+  private exposureElapsedSeconds = 0
+
+  get exposureRatePer100Agents(): number {
+    return this.activeExposureCount * 100 / Math.max(1, this.pedAliveCount)
+  }
+
   arrivalsThisTick: number = 0
   totalArrivals: number = 0
   totalMinutesShopped: number = 0
@@ -510,6 +520,7 @@ export class Simulation {
 
     this.pedId                 = growI32(this.pedId)
     this.pedAlive              = growU8(this.pedAlive)
+    this.pedCrimeExposed       = growU8(this.pedCrimeExposed)
     this.pedX                  = grow32(this.pedX)
     this.pedY                  = grow32(this.pedY)
     this.pedCellIdx            = growI32(this.pedCellIdx)
@@ -552,6 +563,7 @@ export class Simulation {
     const i = this.pedCount++
     this.pedId[i] = this.nextPedId++
     this.pedAlive[i] = 1
+    this.pedCrimeExposed[i] = 0
     this.pedProfile[i] = DemographicProfile.standard
     // Reset per-agent fields that don't get overwritten by caller's init
     this.pedMnlHeading[i] = Number.NaN
@@ -590,6 +602,7 @@ export class Simulation {
   private copyAgentSlot(src: number, dst: number): void {
     this.pedId[dst]                 = this.pedId[src]!
     this.pedAlive[dst]              = this.pedAlive[src]!
+    this.pedCrimeExposed[dst]       = this.pedCrimeExposed[src]!
     this.pedX[dst]                  = this.pedX[src]!
     this.pedY[dst]                  = this.pedY[src]!
     this.pedCellIdx[dst]            = this.pedCellIdx[src]!
@@ -626,6 +639,7 @@ export class Simulation {
   clearAgents(): void {
     this.pedCount = 0
     this.pedAliveCount = 0
+    this.activeExposureCount = 0
     this.hasDead = false
   }
 
@@ -718,6 +732,7 @@ export class Simulation {
       ? this.prepareInitialCrowd(routing.crowd, sharedNodes, this.routingCosts, routing.studyBoundary)
       : undefined
     if (this.pedAliveCount === 0) this.seedInitialCrowd()
+    this.updateCrimeExposure()
   }
 
   private nearestWalkableCell(x: number, y: number, mask: Uint8Array): number {
@@ -922,11 +937,46 @@ export class Simulation {
     this.spawnPending()
     this.advanceAgents()
     this.compactDead()
+    this.exposureElapsedSeconds += getBaseDeltaTime()
+    this.updateCrimeExposure()
+  }
+
+  isAgentCrimeExposed(index: number): boolean {
+    return this.pedCrimeExposed[index] === 1
+  }
+
+  /** Mapped risk can activate only after both crowd pressure and a local cluster develop. */
+  private updateCrimeExposure(): void {
+    const risk = this.routingCosts?.visualRisk
+    const { warmupSeconds, rampSeconds, minimumAgents, fullPressureAgents,
+      initialLocalDensity, matureLocalDensity } = CROWD_EXPOSURE
+    const ramp = Math.max(0, Math.min(1, (this.exposureElapsedSeconds - warmupSeconds) / rampSeconds))
+    const pressure = Math.max(0, Math.min(1, (this.pedAliveCount - minimumAgents) / (fullPressureAgents - minimumAgents)))
+    const activation = ramp * pressure
+    if (!risk || activation === 0) {
+      this.activeExposureCount = 0
+      this.pedCrimeExposed.fill(0, 0, this.pedCount)
+      return
+    }
+
+    const threshold = initialLocalDensity + (matureLocalDensity - initialLocalDensity) * activation
+    let active = 0
+    for (let i = 0; i < this.pedCount; i++) {
+      if (!this.pedAlive[i]) continue
+      const exposed = risk[this.pedCellIdx[i]!] === CRIME_RISK_MARKER &&
+        getAgentLocalDensityPerSquareMeter(this, i) >= threshold ? 1 : 0
+      if (exposed && !this.pedCrimeExposed[i]) this.cumulativeExposureEvents++
+      this.pedCrimeExposed[i] = exposed
+      active += exposed
+    }
+    this.activeExposureCount = active
   }
 
   /** Reset per-tick/per-run state. Does NOT reset scenario-static data. */
   reset(): void {
     this.clearAgents()
+    this.cumulativeExposureEvents = 0
+    this.exposureElapsedSeconds = 0
     this.arrivalsThisTick = 0
     this.totalArrivals = 0
     this.totalMinutesShopped = 0
@@ -947,6 +997,7 @@ export class Simulation {
     this.spatialHash.clear()
     this.pendingSpawns = []
     this.seedInitialCrowd()
+    this.updateCrimeExposure()
     // NB: cellColorBuffer is scenario-static — not reset here.
   }
 

@@ -1,7 +1,7 @@
 import type { Feature, FeatureCollection, Geometry, Polygon, Position } from 'geojson'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { TACUBAYA_CROWD, WEIDMANN } from '../../config'
+import { CRIME_RISK_MARKER, CROWD_EXPOSURE, TACUBAYA_CROWD, WEIDMANN } from '../../config'
 import {
   buildRoutingCosts,
   computeNodeDistanceField,
@@ -315,6 +315,57 @@ describe('demographic routing', () => {
     expect(sim.advanceResult.shopMinutes).toBeGreaterThan(0)
   })
 
+  it('ramps crime exposure after warmup and counts re-entry across compaction and reset', () => {
+    const { sim, setBarrier } = buildSimulation()
+    const start = node('start', 7, 10)
+    const target = node('target', 19, 10)
+    setBarrier(0, [start, target])
+    const risk = new Uint8Array(sim.cellCount)
+    risk[sim.cellAt(7, 10)] = CRIME_RISK_MARKER
+    sim.routingCosts!.visualRisk = risk
+    const first = sim.spawnAgent()
+    const second = sim.spawnAgent()
+    initialiseAgent(sim, first, start, target, 0, 0)
+    initialiseAgent(sim, second, start, target, 0, 0)
+    const crowd = CROWD_EXPOSURE.minimumAgents + 5
+    for (let j = 0; j < crowd; j++) {
+      const bystander = sim.spawnAgent()
+      initialiseAgent(sim, bystander, start, target, 0, 0, [8, 10])
+    }
+    sim.pedSpeed.fill(0)
+    sim.setAgentPosition(first, 9, 10)
+    expect(getAgentVisualRisk(sim, second)).toBe(0)
+    sim.step()
+    expect(sim.activeExposureCount).toBe(0)
+    expect(sim.cumulativeExposureEvents).toBe(0)
+
+    setBehaviorParams({
+      ...createDefaultBehaviorParams(), debugOrcaEnabled: false,
+      baseDeltaTime: CROWD_EXPOSURE.warmupSeconds + CROWD_EXPOSURE.rampSeconds,
+    })
+    sim.step()
+    expect(sim.activeExposureCount).toBe(1)
+    expect(getAgentVisualRisk(sim, second)).toBe(CRIME_RISK_MARKER)
+    expect(sim.exposureRatePer100Agents).toBeCloseTo(100 / (crowd + 2))
+    expect(sim.cumulativeExposureEvents).toBe(1)
+
+    sim.killAgent(first)
+    sim.step()
+    expect(sim.exposureRatePer100Agents).toBeCloseTo(100 / (crowd + 1))
+    expect(sim.cumulativeExposureEvents).toBe(1)
+    sim.setAgentPosition(0, 9, 10)
+    sim.step()
+    expect(sim.activeExposureCount).toBe(0)
+    sim.setAgentPosition(0, 7, 10)
+    sim.step()
+    expect(sim.cumulativeExposureEvents).toBe(2)
+
+    sim.reset()
+    expect(sim.activeExposureCount).toBe(0)
+    expect(sim.exposureRatePer100Agents).toBe(0)
+    expect(sim.cumulativeExposureEvents).toBe(0)
+  })
+
   it('colors only for high local density or crime proximity', () => {
     const { sim, setBarrier } = buildSimulation()
     const start = node('start', 7, 4)
@@ -339,7 +390,7 @@ describe('demographic routing', () => {
     expect(getAgentVisualRisk(sim, i)).toBe(1)
 
     crimeProximity[cell] = 2
-    expect(getAgentVisualRisk(sim, i)).toBe(2)
+    expect(getAgentVisualRisk(sim, i)).toBe(1)
     sim.density[cell] = 0
     crimeProximity[cell] = 0
     expect(getAgentVisualRisk(sim, i)).toBe(0)

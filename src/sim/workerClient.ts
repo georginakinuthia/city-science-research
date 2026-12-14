@@ -52,6 +52,7 @@ export interface ClientInitOptions {
   targetWidth: number
   scenarioA: SerializedScenario
   scenarioB?: SerializedScenario
+  captureSeed?: number
   nodes: SerializedNode[]
   params: BehaviorParams
   timing: {
@@ -80,6 +81,8 @@ export interface ClientInitResult {
 export class SimWorkerClient {
   private worker: Worker | null = null
   private views: SimView[] = []
+  private capturePending?: { resolve: () => void; reject: (error: Error) => void }
+  private captureEnabled = false
   private snapshotCbs: SnapshotCallback[] = []
   private statsCbs: StatsCallback[] = []
   private initResolver: ((result: ClientInitResult) => void) | null = null
@@ -97,6 +100,7 @@ export class SimWorkerClient {
         ? err.error
         : new Error(err.message || 'The simulation worker could not load.')
       if (this.initRejecter) this.failInit(error)
+      else if (this.capturePending) this.capturePending.reject(error)
       else console.error('[sim worker] error:', error.message, error)
     }
   }
@@ -113,6 +117,7 @@ export class SimWorkerClient {
   init(opts: ClientInitOptions): Promise<ClientInitResult> {
     const worker = this.worker
     if (!worker) throw new Error('SimWorkerClient disposed')
+    this.captureEnabled = opts.mode === 'single' && opts.captureSeed !== undefined
     const msg: InitMessage = {
       type: 'INIT',
       mode: opts.mode,
@@ -120,6 +125,7 @@ export class SimWorkerClient {
       targetWidth: opts.targetWidth,
       scenarioA: opts.scenarioA,
       scenarioB: opts.scenarioB,
+      captureSeed: opts.captureSeed,
       nodes: opts.nodes,
       params: opts.params,
       timing: opts.timing,
@@ -148,6 +154,25 @@ export class SimWorkerClient {
       } catch (error) {
         this.failInit(error instanceof Error ? error : new Error(String(error)))
       }
+    })
+  }
+
+  /** Advance the capture worker by exactly one simulation step. */
+  captureStep(): Promise<void> {
+    const worker = this.worker
+    if (!worker || !this.captureEnabled || !this.views.length || this.capturePending) {
+      return Promise.reject(new Error('The capture worker is not ready for a frame.'))
+    }
+    return new Promise<void>((resolve, reject) => {
+      const finish = (error?: Error) => {
+        clearTimeout(timeout)
+        this.capturePending = undefined
+        if (error) reject(error)
+        else resolve()
+      }
+      const timeout = setTimeout(() => finish(new Error('Capture worker did not return a frame.')), INIT_TIMEOUT_MS)
+      this.capturePending = { resolve: () => finish(), reject: finish }
+      worker.postMessage({ type: 'CAPTURE_STEP' })
     })
   }
 
@@ -200,6 +225,7 @@ export class SimWorkerClient {
 
   /** Terminate the worker and release resources. */
   dispose(): void {
+    this.capturePending?.reject(new Error('Capture worker was disposed.'))
     if (this.initRejecter) this.failInit(new Error('Simulation worker was disposed.'))
     if (this.worker) {
       this.worker.terminate()
@@ -293,5 +319,6 @@ export class SimWorkerClient {
     )
     // Notify renderer(s)
     for (const cb of this.snapshotCbs) cb(msg.simIdx, view)
+    this.capturePending?.resolve()
   }
 }

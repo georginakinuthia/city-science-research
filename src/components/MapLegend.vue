@@ -1,4 +1,5 @@
 <script setup>
+import { VEGETATION } from '../assets/palette'
 import { TACUBAYA_LEGEND } from '../config'
 import { useMapStore } from '../stores/map'
 
@@ -10,8 +11,8 @@ const mapStore = useMapStore()
     <li v-for="item in TACUBAYA_LEGEND" :key="item.id">
       <button type="button" class="legend-item" :aria-pressed="mapStore.layerVisibility[item.id]"
         @click="mapStore.toggleLayer(item.id)">
-        <span class="legend-swatch" :class="{ 'bus-swatch': item.id === 'buses' }" aria-hidden="true"
-          :style="{ borderColor: item.color, backgroundColor: item.id === 'buses' ? item.color : undefined }"></span>
+        <span class="legend-swatch" :class="{ 'bus-swatch': item.id === 'buses', 'tree-swatch': item.id === 'trees' }" aria-hidden="true"
+          :style="{ borderColor: item.color, backgroundColor: item.id === 'buses' ? item.color : item.id === 'trees' ? `${VEGETATION}38` : undefined }"></span>
         {{ item.label }}
       </button>
     </li>
@@ -38,6 +39,10 @@ const mapStore = useMapStore()
 
 .legend-swatch {
   @apply inline-block size-2.5 rounded-sm border-2;
+}
+
+.tree-swatch {
+  @apply rounded-full border;
 }
 
 .bus-swatch {

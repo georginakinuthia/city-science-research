@@ -64,6 +64,18 @@ let mode: 'dual' | 'single' = 'dual'
 let loop: LoopHandle | null = null
 let isRunning = false
 let isFastMode = false
+let frameCapture = false
+const defaultRandom = Math.random
+
+function seededRandom(seed: number): () => number {
+  let state = seed >>> 0
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0
+    let value = Math.imul(state ^ state >>> 15, state | 1)
+    value ^= value + Math.imul(value ^ value >>> 7, value | 61)
+    return ((value ^ value >>> 14) >>> 0) / 4294967296
+  }
+}
 let fps = 30
 let fastModeMultiplier = 4
 let baseDeltaTime = 0.25
@@ -121,7 +133,10 @@ self.onmessage = (e: MessageEvent<WorkerCommand>) => {
       break
     }
     case 'START':
-      startLoop()
+      if (!frameCapture) startLoop()
+      break
+    case 'CAPTURE_STEP':
+      if (frameCapture) tick()
       break
     case 'STOP':
       stopLoop()
@@ -174,6 +189,8 @@ function handleInit(msg: InitMessage): void {
     throw new Error('Scenario B is required for dual simulation mode.')
   }
   mode = msg.mode
+  frameCapture = msg.mode === 'single' && msg.captureSeed !== undefined
+  Math.random = frameCapture ? seededRandom(msg.captureSeed!) : defaultRandom
 
   // Install the initial params snapshot so scenario gen + first tick
   // uses the correct values from the start.
@@ -369,7 +386,7 @@ function handleReset(): void {
 }
 
 function tick(): void {
-  const stepsPerFrame = isFastMode ? fastModeMultiplier : 1
+  const stepsPerFrame = !frameCapture && isFastMode ? fastModeMultiplier : 1
 
   for (let s = 0; s < stepsPerFrame; s++) {
     // Compute a fresh spawn batch for THIS sim step. The formula
@@ -425,6 +442,9 @@ function publishStats(state: SimState, simIdx: number): void {
     totalPersonalZoneSteps: sim.totalPersonalZoneSteps,
     totalSocialZoneSteps: sim.totalSocialZoneSteps,
     currentAgents: sim.pedAliveCount,
+    activeExposureCount: sim.activeExposureCount,
+    exposureRatePer100Agents: sim.exposureRatePer100Agents,
+    cumulativeExposureEvents: sim.cumulativeExposureEvents,
     currentShopping: countEngagementMode(sim, ENGAGEMENT_SHOPPING),
     currentWaiting: countEngagementMode(sim, ENGAGEMENT_WAITING),
     elapsedSimSeconds,
@@ -492,10 +512,12 @@ function buildSnapshot(state: SimState): SimSnapshot {
   const pedPersonalViolations = sim.pedPersonalViolations
   const pedSocialViolations = sim.pedSocialViolations
 
+  const captureAgentIds = frameCapture ? new Uint32Array(liveCount) : undefined
   let w = 0
   const n = sim.pedCount
   for (let i = 0; i < n; i++) {
     if (alive[i] === 0) continue
+    if (captureAgentIds) captureAgentIds[w] = sim.pedId[i]!
     bufs.pedX[w] = pedX[i]!
     bufs.pedY[w] = pedY[i]!
     bufs.pedHeading[w] = pedHeading[i]!
@@ -510,6 +532,7 @@ function buildSnapshot(state: SimState): SimSnapshot {
 
   return {
     pedCount: w,
+    ...(captureAgentIds && { captureAgentIds }),
     capacity: bufs.pedX.length,
     pedX: bufs.pedX,
     pedY: bufs.pedY,

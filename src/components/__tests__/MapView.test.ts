@@ -185,7 +185,7 @@ it('shares the restored camera, dark vector ground, and slate extrusions before 
         'buildings-extrusion', 'pedestrian-infrastructure-fill',
       ]))
       expect(map.layers.some((layer) => layer.type === 'raster')).toBe(false)
-      expect(map.getLayer('background')).toMatchObject({ paint: { 'background-color': '#0b0d12' } })
+      expect(map.getLayer('background')).toMatchObject({ paint: { 'background-color': '#172331' } })
       expect(map.layers.filter((layer) => layer.type === 'fill-extrusion' && layer.source === 'src-buildings').map(({ id }) => id))
         .toEqual(['buildings-extrusion'])
       expect(map.layers.filter((layer) => 'source' in layer && layer.source === 'src-buildings')
@@ -195,14 +195,17 @@ it('shares the restored camera, dark vector ground, and slate extrusions before 
       expect(map.layers.some(({ id }) => /^transport.types/.test(id))).toBe(false)
       expect(map.getLayer('buildings-extrusion')).toMatchObject({
         paint: {
-          'fill-extrusion-color': '#191b1e',
+          'fill-extrusion-color': '#28384B',
           'fill-extrusion-base': 0,
-          'fill-extrusion-opacity': 0.94,
+          'fill-extrusion-opacity': 0.65,
           'fill-extrusion-vertical-gradient': true,
         },
       })
       expect(map.getLayer('market-roof')).toBeUndefined()
       expect(map.getLayer('buildings-roof-edges')).toMatchObject({ type: 'custom', renderingMode: '3d' })
+      const layerIds = map.layers.map(({ id }) => id)
+      expect(layerIds.indexOf('buildings-extrusion')).toBeLessThan(layerIds.indexOf('buildings-roof-edges'))
+      expect(layerIds.indexOf('buildings-roof-edges')).toBeLessThan(layerIds.indexOf('street-labels'))
       expect(map.options).toMatchObject({
         center: [-99.1868, 19.4042], zoom: 16.35, bearing: 22, pitch: 47, maxPitch: 75,
         style: {
@@ -216,19 +219,23 @@ it('shares the restored camera, dark vector ground, and slate extrusions before 
     expect(proposed?.getLayer(id)).toBeDefined()
   }
   expect(proposed?.getLayer('stalls-extrusion')).toMatchObject({
-    paint: { 'fill-extrusion-height': 3.1, 'fill-extrusion-color': '#191b1e', 'fill-extrusion-vertical-gradient': true },
+    paint: { 'fill-extrusion-height': 3.1, 'fill-extrusion-color': '#8A6BBE', 'fill-extrusion-vertical-gradient': true },
   })
   expect(proposed?.getSource('src-stalls').data.features[0].geometry.type).toBe('Polygon')
-  expect(existing?.getLayer('src-trees-points')).toEqual(proposed?.getLayer('src-trees-points'))
+  for (const id of ['src-trees-halo', 'src-trees-points', 'src-trees-crown']) {
+    expect(existing?.getLayer(id)).toBeDefined()
+    expect(existing?.getLayer(id)).toEqual(proposed?.getLayer(id))
+  }
   expect(proposed?.getLayer('src-trees-points')).toMatchObject({
-    paint: { 'circle-radius': 2.6, 'circle-opacity': 0.22, 'circle-stroke-width': 0.6, 'circle-stroke-opacity': 0.35 },
+    paint: { 'circle-color': '#4F8F73', 'circle-opacity': 0.23, 'circle-stroke-color': '#BFDCC4',
+      'circle-stroke-width': 0.65, 'circle-stroke-opacity': 0.4 },
   })
   for (const panel of [existing, proposed]) {
     const layerIds = panel!.layers.map(({ id }) => id)
     expect(layerIds.indexOf('bus-markers')).toBeLessThan(layerIds.indexOf('buildings-extrusion'))
   }
   expect(proposed?.getLayer('bus-markers')).toMatchObject({
-    type: 'fill', paint: { 'fill-color': '#38bdf8', 'fill-opacity': 0.6 },
+    type: 'fill', paint: { 'fill-color': '#A9D8F5', 'fill-opacity': 0.6 },
   })
   expect(existing?.getSource('src-bus-markers').data.features).toHaveLength(3)
   expect(proposed?.getSource('src-bus-markers').data.features).toHaveLength(2)
@@ -290,7 +297,7 @@ it('shares the restored camera, dark vector ground, and slate extrusions before 
   expect(models.initModel).not.toHaveBeenCalled()
 })
 
-it('assigns per-scenario crime weights and draws mapped intervention fills only in B', async () => {
+it('starts with an empty crime overlay and draws mapped intervention fills only in B', async () => {
   const crime = (weight: number) => ({
     type: 'FeatureCollection',
     features: [{
@@ -312,8 +319,8 @@ it('assigns per-scenario crime weights and draws mapped intervention fills only 
   app.mount(host)
 
   await vi.waitFor(() => {
-    expect(maps[0]?.getSource('src-crime')?.data).toEqual(crime(1))
-    expect(maps[1]?.getSource('src-crime')?.data).toEqual(crime(0.2))
+    expect(maps[0]?.getSource('src-crime')?.data.features).toEqual([])
+    expect(maps[1]?.getSource('src-crime')?.data.features).toEqual([])
     expect(maps[0]?.getLayer('intervention-areas')).toBeUndefined()
     expect(maps[1]?.getSource('src-interventions')?.data).toEqual(interventionZones)
     expect(maps[1]?.getLayer('intervention-areas')).toMatchObject({
@@ -371,6 +378,19 @@ it('projects the paused snapshot into a Three.js pinpoint and glow pass', async 
   expect(map.triggerRepaint).toHaveBeenCalled()
   layer.render(gl, projection as never)
   expect(geometry.getAttribute('danger').getX(0)).toBe(1)
+  expect(map.getSource('src-crime').data.features).toEqual([])
+
+  model.pedVisualRisk[0] = 2
+  model.pedX = new Float32Array([40])
+  snapshots.callback?.(0)
+  expect(map.getSource('src-crime').data.features).toMatchObject([
+    { geometry: { type: 'Point', coordinates: [40, 20] } },
+  ])
+
+  model.pedVisualRisk[0] = 0
+  model.pedX = new Float32Array([40])
+  snapshots.callback?.(0)
+  expect(map.getSource('src-crime').data.features).toEqual([])
   layer.onRemove?.(map as never, gl)
 })
 

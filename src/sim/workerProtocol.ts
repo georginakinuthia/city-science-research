@@ -61,6 +61,7 @@ export interface InitMessage {
    */
   scenarioA: SerializedScenario
   scenarioB?: SerializedScenario
+  captureSeed?: number
   /** Spawn nodes with lon/lat coords. Worker projects them to cell space. */
   nodes: SerializedNode[]
   /** Initial behavior params snapshot. */
@@ -193,6 +194,7 @@ export interface SetIndefiniteModeMessage {
 export type WorkerCommand =
   | InitMessage
   | StartMessage
+  | { type: 'CAPTURE_STEP' }
   | StopMessage
   | ResetMessage
   | SetFastModeMessage
@@ -279,6 +281,9 @@ export interface StatsUpdateMessage {
   totalSocialZoneSteps: number
   /** Number of live agents in the sim at the time of the snapshot. */
   currentAgents: number
+  activeExposureCount: number
+  exposureRatePer100Agents: number
+  cumulativeExposureEvents: number
   currentShopping: number
   currentWaiting: number
   /** Worker-side elapsed sim seconds (cumulative since last reset). */

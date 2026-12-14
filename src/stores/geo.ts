@@ -6,7 +6,7 @@ import type {
   Feature, FeatureCollection, Geometry, LineString, MultiPolygon, Point, Polygon, Position,
 } from 'geojson'
 
-import { CRIME_PROXIMITY_METERS, CROSSING, GEOMETRY, WGS84 } from '../config'
+import { CRIME_PROXIMITY_METERS, CRIME_RISK_MARKER, CROSSING, GEOMETRY, WGS84 } from '../config'
 import {
   INTERVENTION_CATEGORIES, INTERVENTION_RULES, MAX_ROUTE_BONUS, MIN_CRIME_WEIGHT, type InterventionZones,
 } from '../sim/scenarioBInterventions'
@@ -639,7 +639,7 @@ export function buildRoutingCosts(
       const weight = Math.max(0, Math.min(1, measurement(properties?.crimeWeight) ?? 1))
       if (weight === 0) continue
       // Scaling the radius by sqrt(weight) scales the footprint of a point by its weight.
-      rasterizeRoute(geometry, grid, CRIME_PROXIMITY_METERS * Math.sqrt(weight) / scale, (i) => { visualRisk[i] = 2 })
+      rasterizeRoute(geometry, grid, CRIME_PROXIMITY_METERS * Math.sqrt(weight) / scale, (i) => { visualRisk[i] = CRIME_RISK_MARKER })
     }
   }
 

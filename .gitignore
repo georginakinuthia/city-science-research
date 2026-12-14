@@ -19,6 +19,8 @@ coverage
 
 # QGIS
 *.qmd
+*.gpkg*
+_gis_working*/
 temp/
 
 # Editor directories and files
@@ -29,4 +31,7 @@ temp/
 *.sln
 *.sw?
 
-_gis_working/
+
+# Local video exports
+/exports/
+*.mp4

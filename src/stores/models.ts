@@ -3,7 +3,7 @@ import type { FeatureCollection, Geometry } from 'geojson'
 import { defineStore } from 'pinia'
 import { ref, toRaw, watch } from 'vue'
 
-import { ACCENT, EMBER, LIGHT } from '../assets/palette'
+import { EQUIPMENT, EQUIPMENT_SECONDARY, URBAN_SECONDARY, VEGETATION } from '../assets/palette'
 import { GEOMETRY, TIMING, WGS84 } from '../config'
 import { parseColorU32 } from '../sim/colors'
 import type { SimView } from '../sim/SimView'
@@ -36,10 +36,10 @@ function toPlainFeatureCollection<T extends FeatureCollection<Geometry>>(fc: T):
 // Stalls use EMBER to match shopping agents; shade/trees use a neutral
 // LIGHT tint so the canopy reads as context rather than a feature.
 const TRANSPARENT_U32 = 0
-const SURFACE_U32 = parseColorU32(`${ACCENT}10`)
-const STALL_STOP_U32 = parseColorU32(`${EMBER}40`)
-const FURNITURE_STOP_U32 = parseColorU32(`${ACCENT}40`)
-const SHADE_STOP_U32 = parseColorU32(`${LIGHT}60`)
+const SURFACE_U32 = parseColorU32(`${URBAN_SECONDARY}10`)
+const STALL_STOP_U32 = parseColorU32(`${EQUIPMENT}40`)
+const FURNITURE_STOP_U32 = parseColorU32(`${EQUIPMENT_SECONDARY}40`)
+const SHADE_STOP_U32 = parseColorU32(`${VEGETATION}60`)
 
 export const useModelsStore = defineStore('models', () => {
   const behaviorStore = useBehaviorStore()
@@ -77,7 +77,8 @@ export const useModelsStore = defineStore('models', () => {
     scenarioA: ScenarioContainer,
     scenarioB: ScenarioContainer,
     sharedNodes: NodeState[],
-  ): Promise<[SimView, SimView]> {
+    captureSeed?: number,
+  ): Promise<[SimView, SimView | undefined]> {
     // Tear down any prior worker + watcher.
     disposeClient()
 
@@ -128,7 +129,7 @@ export const useModelsStore = defineStore('models', () => {
       routing: s.routing,
     })
     const scenarioDataA = plainScenario(scenarioA)
-    const scenarioDataB = plainScenario(scenarioB)
+    const scenarioDataB = captureSeed === undefined ? plainScenario(scenarioB) : undefined
 
     const workerClient = new SimWorkerClient()
     client = workerClient
@@ -138,7 +139,8 @@ export const useModelsStore = defineStore('models', () => {
     })
 
     const initResult = await workerClient.init({
-      mode: 'dual',
+      mode: captureSeed === undefined ? 'dual' : 'single',
+      captureSeed,
       bbox: bounds,
       targetWidth: patchesWidth,
       scenarioA: scenarioDataA,
@@ -216,7 +218,7 @@ export const useModelsStore = defineStore('models', () => {
       { flush: 'sync' },
     )
 
-    return [viewA.value!, viewB.value!]
+    return [viewA.value!, viewB.value ?? undefined]
   }
 
   function disposeClient(): void {

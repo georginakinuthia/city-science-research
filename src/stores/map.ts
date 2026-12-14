@@ -7,7 +7,7 @@ const legendLayers: Record<TacubayaLegendLayer, string[]> = {
   stalls: ['stalls', 'stalls-fill', 'stalls-points', 'stalls-extrusion'],
   pedestrian_infrastructure: ['pedestrian-infrastructure-fill', 'src-walkway2-line'],
   crime: ['crime-halo'],
-  trees: ['src-trees-points'],
+  trees: ['src-trees-halo', 'src-trees-points', 'src-trees-crown'],
   buses: ['bus-markers'],
 }
 

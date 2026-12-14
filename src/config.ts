@@ -1,3 +1,5 @@
+import { ALERT, EQUIPMENT, URBAN_SECONDARY, VEGETATION_SECONDARY, WATER_SECONDARY } from './assets/palette'
+
 /**
  * Consolidated ABM configuration.
  *
@@ -205,14 +207,23 @@ export const WGS84 = {
 }
 
 export const TACUBAYA_LEGEND = [
-  { id: 'stalls', label: 'Informal stalls', color: '#ef4444' },
-  { id: 'pedestrian_infrastructure', label: 'Pedestrian infrastructure', color: '#94a3b8' },
-  { id: 'crime', label: 'Crime spots', color: '#ec4899' },
-  { id: 'trees', label: 'Trees', color: '#6b7280' },
-  { id: 'buses', label: 'Buses', color: '#38bdf8' },
+  { id: 'stalls', label: 'Informal stalls', color: EQUIPMENT },
+  { id: 'pedestrian_infrastructure', label: 'Pedestrian infrastructure', color: URBAN_SECONDARY },
+  { id: 'crime', label: 'Crime spots', color: ALERT },
+  { id: 'trees', label: 'Trees', color: VEGETATION_SECONDARY },
+  { id: 'buses', label: 'Buses', color: WATER_SECONDARY },
 ] as const
 export type TacubayaLegendLayer = (typeof TACUBAYA_LEGEND)[number]['id']
 export const CRIME_PROXIMITY_METERS = 15
+export const CRIME_RISK_MARKER = 2
+export const CROWD_EXPOSURE = {
+  warmupSeconds: 5,
+  rampSeconds: 40,
+  minimumAgents: 40,
+  fullPressureAgents: 1600,
+  initialLocalDensity: 0.64,
+  matureLocalDensity: 0.14,
+} as const
 
 export const CROSSING = {
   defaultLightRadiusMeters: 10,

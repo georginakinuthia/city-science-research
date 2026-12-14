@@ -12,6 +12,8 @@
  */
 
 export interface SimSnapshot {
+  /** Stable IDs included only in video-capture snapshots. */
+  captureAgentIds?: Uint32Array
   /** Number of live agents (0 ≤ pedCount ≤ capacity). */
   pedCount: number
   /** Slot capacity for the typed arrays. pedCount ≤ capacity. */

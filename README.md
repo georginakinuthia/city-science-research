@@ -27,6 +27,53 @@ npm run lint       # ESLint + auto-fix
 npm run format     # Prettier check
 ```
 
+## Export Scenario A video
+
+Install the Node dependencies, install the Playwright Chromium version pinned by this project,
+and make sure `ffmpeg` with `libx264` is available on your PATH.
+
+```bash
+npm ci
+npx playwright install chromium
+npm run export:scenario-a-zoom
+```
+
+The command starts its own local server and saves
+`exports/scenario-a-rufina-carlos-lazo-0130.mp4`. It renders Scenario A full-screen at
+1920×1080 with no sidebar, legend, or second panel. The camera eases in from the plaza
+to the Cerrada Rufina and Calle Arquitecto Carlos Lazo junction. The capture uses a
+fixed seed and the normal simulation timestep, interpolating agent positions
+between steps for 30 fps. Every export covers simulated time 00:00:00–00:01:30.
+The default 1.5× pace produces 60 seconds of video. Pass `-- --speed 2` for
+45 seconds or `-- --speed 1` for 90 seconds of playback. From the same data and browser version, each run uses
+the same camera and simulation sequence. Basemap tiles and street labels need
+network access (Map data © OpenStreetMap contributors, tiles © MapTiler).
+The opening frame has zero crime exposure. The heatmap comes from agents
+whose crowding activates exposure in mapped risk areas. The comparison
+sidebar reports current exposure, exposure per 100 agents, and cumulative
+exposure entries. The fullscreen export omits the sidebar.
+
+The exporter verifies the H.264 stream, dimensions, frame rate, and frame
+count before saving the video. You can also inspect the stream with:
+
+```bash
+ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,pix_fmt,r_frame_rate,nb_frames:format=duration -of json exports/scenario-a-rufina-carlos-lazo-0130.mp4
+```
+
+To trim an existing recording, pass its local path. This mode saves
+`exports/scenario-a-0130.mp4`, uses the first 90 seconds (or the full input if
+shorter), and fills the 16:9 frame with a centered crop at the original aspect ratio.
+Use `--crop WIDTH:HEIGHT:X:Y` before scaling to select only the Scenario A region
+from a split-screen recording.
+
+```bash
+npm run export:scenario-a-zoom -- --input recording.mp4
+```
+
+Set `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` to use an installed Google Chrome, or
+`FFMPEG=/path/to/ffmpeg` to select an FFmpeg executable outside PATH.
+A completed export replaces an earlier file at the same path.
+
 ## Tech Stack
 
 - **Simulation** — Custom in-house SoA sim layer ([src/sim/](src/sim/)): flat `Float32Array` cell fields, parallel agent arrays, pre-baked cell color buffer, batched-path canvas renderer

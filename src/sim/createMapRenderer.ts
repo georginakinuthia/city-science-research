@@ -2,13 +2,16 @@ import { bbox, difference, featureCollection, transformScale } from '@turf/turf'
 import type { Feature, FeatureCollection, Geometry, MultiPolygon, Polygon, Position } from 'geojson'
 import type { ExpressionSpecification, FillExtrusionLayerSpecification, FilterSpecification, GeoJSONSource, LayerSpecification, Map as MapLibreMap, StyleSpecification } from 'maplibre-gl'
 
-import { ACCENT, DARKEST, LIGHT } from '../assets/palette'
-import { TACUBAYA_BUILDING_FILE, TACUBAYA_LEGEND } from '../config'
+import {
+  ALERT, ALERT_SECONDARY, DARKER, DARKEST, EQUIPMENT, EQUIPMENT_SECONDARY, LIGHTER,
+  URBAN, URBAN_SECONDARY, VEGETATION, VEGETATION_SECONDARY, WATER, WATER_SECONDARY,
+} from '../assets/palette'
+import { CRIME_RISK_MARKER, TACUBAYA_BUILDING_FILE, TACUBAYA_LEGEND } from '../config'
 import { createTacubayaBuildingEdges, tacubayaMarket, TACUBAYA_MARKET_PART_IDS } from '../rendering/TacubayaBuildings'
 import { toMarkerPoints } from '../stores/geo'
 import { fetchOptionalMapLayer, fetchScenarioBStalls } from '../stores/scenarios'
 
-const BACKGROUND = '#0b0d12'
+const BACKGROUND = DARKER
 const BASEMAP_SOURCE = 'basemap-vector'
 const MAPTILER_KEY = 'go6pmAvswrTZcAQVPQcy'
 const [stalls, infrastructure, , trees, busLegend] = TACUBAYA_LEGEND
@@ -32,12 +35,12 @@ const roadFilter: FilterSpecification = ['all',
   excludePedestrianPaths,
 ]
 
-const BUILDING_COLOR = '#191b1e'
+const BUILDING_OPACITY = 0.65
 const buildingPaint: FillExtrusionLayerSpecification['paint'] = {
-  'fill-extrusion-color': BUILDING_COLOR,
+  'fill-extrusion-color': URBAN,
   'fill-extrusion-height': ['get', 'renderHeight'],
   'fill-extrusion-base': 0,
-  'fill-extrusion-opacity': 0.94,
+  'fill-extrusion-opacity': BUILDING_OPACITY,
   'fill-extrusion-vertical-gradient': true,
 }
 
@@ -54,13 +57,13 @@ export function createTacubayaBasemap(): StyleSpecification {
       {
         id: 'road-casing', type: 'line', source: BASEMAP_SOURCE, 'source-layer': 'transportation',
         filter: roadFilter, layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': '#2c3240', 'line-opacity': 1,
+        paint: { 'line-color': URBAN_SECONDARY, 'line-opacity': 0.55,
           'line-width': ['interpolate', ['linear'], ['zoom'], 14, 2, 17, 5, 20, 13] },
       },
       {
         id: 'road-fill', type: 'line', source: BASEMAP_SOURCE, 'source-layer': 'transportation',
         filter: roadFilter, layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': '#161a22', 'line-opacity': 1,
+        paint: { 'line-color': URBAN, 'line-opacity': 1,
           'line-width': ['interpolate', ['linear'], ['zoom'], 14, 0.7, 17, 2.5, 20, 10] },
       },
       {
@@ -77,7 +80,7 @@ export function createTacubayaBasemap(): StyleSpecification {
           'text-padding': 5,
           'text-pitch-alignment': 'map',
         },
-        paint: { 'text-color': LIGHT, 'text-opacity': 0.88,
+        paint: { 'text-color': LIGHTER, 'text-opacity': 0.88,
           'text-halo-color': DARKEST, 'text-halo-width': 1 },
       },
     ],
@@ -180,33 +183,31 @@ export async function loadTacubayaMapAssets(): Promise<readonly [MapAsset[], Map
   const ground: MapAsset[] = [
     { id: 'surfaces', data: surfaces ?? collection(), belowRoads: true, layers: [{
       id: 'surfaces-fill', type: 'fill', source: 'src-surfaces', filter: polygonFilter,
-      paint: { 'fill-color': '#64748b', 'fill-opacity': 0.10 },
+      paint: { 'fill-color': URBAN_SECONDARY, 'fill-opacity': 0.10 },
     }, {
       id: 'surfaces-outline', type: 'line', source: 'src-surfaces', filter: polygonFilter,
-      paint: { 'line-color': '#94a3b8', 'line-width': 0.6, 'line-opacity': 0.24 },
+      paint: { 'line-color': URBAN_SECONDARY, 'line-width': 0.6, 'line-opacity': 0.24 },
     }] },
     { id: 'shade', data: builtShade, belowRoads: true, layers: [{
       id: 'shade', type: 'fill', source: 'src-shade', filter: polygonFilter,
-      paint: { 'fill-color': LIGHT, 'fill-opacity': 0.08 },
+      paint: { 'fill-color': VEGETATION, 'fill-opacity': 0.08 },
     }, {
       id: 'shade-outline', type: 'line', source: 'src-shade', filter: polygonFilter,
-      paint: { 'line-color': LIGHT, 'line-width': 0.7, 'line-opacity': 0.25 },
+      paint: { 'line-color': VEGETATION_SECONDARY, 'line-width': 0.7, 'line-opacity': 0.25 },
     }] },
   ]
   const overlays: MapAsset[] = [
     { id: 'study_boundary', data: perimeter ?? collection(), layers: [{
       id: 'study-boundary', type: 'line', source: 'src-study_boundary',
-      paint: { 'line-color': '#e2e8f0', 'line-width': 1.5, 'line-opacity': 0.9 },
+      paint: { 'line-color': EQUIPMENT_SECONDARY, 'line-width': 1.5, 'line-opacity': 0.9 },
     }] },
     { id: 'crime', data: collection(), layers: [{
       id: 'crime-halo', type: 'heatmap', source: 'src-crime', paint: {
         'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 14, 24, 17, 45],
         'heatmap-intensity': 1,
-        'heatmap-weight': ['coalesce', ['get', 'crimeWeight'], 1],
-        'heatmap-opacity': 0.5,
+        'heatmap-opacity': 0.32,
         'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'],
-          0, 'rgba(255, 25, 25, 0)', 0.3, 'rgba(220, 38, 38, 0.45)',
-          1, 'rgba(255, 55, 55, 0.88)'],
+          0, `${ALERT}00`, 0.3, `${ALERT}73`, 1, `${ALERT_SECONDARY}A6`],
       },
     }] },
     { id: stalls.id, data: stallData ?? collection(), layers: [{
@@ -215,11 +216,11 @@ export async function loadTacubayaMapAssets(): Promise<readonly [MapAsset[], Map
     }, {
       id: 'stalls', type: 'line', source: 'src-stalls',
       filter: ['any', polygonFilter, lineFilter],
-      paint: { 'line-color': '#fca5a5', 'line-width': 1.5, 'line-opacity': 0.5 },
+      paint: { 'line-color': EQUIPMENT_SECONDARY, 'line-width': 1.5, 'line-opacity': 0.5 },
     }, {
       id: 'stalls-points', type: 'circle', source: 'src-stalls', filter: pointFilter,
       paint: { 'circle-color': stalls.color, 'circle-radius': 2.5,
-        'circle-stroke-color': '#fca5a5', 'circle-stroke-width': 1 },
+        'circle-stroke-color': EQUIPMENT_SECONDARY, 'circle-stroke-width': 1 },
     }] },
     { id: infrastructure.id, data: paths ?? collection(), layers: [{
       id: 'pedestrian-infrastructure-fill', type: 'fill', source: 'src-pedestrian_infrastructure',
@@ -229,34 +230,50 @@ export async function loadTacubayaMapAssets(): Promise<readonly [MapAsset[], Map
       filter: lineFilter, paint: { 'line-color': infrastructure.color, 'line-width': 1.2 },
     }] },
     { id: trees.id, data: toMarkerPoints(treeData ?? collection()), layers: [{
+      id: 'src-trees-halo', type: 'circle', source: 'src-trees',
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 4, 18, 9.5, 20, 13],
+        'circle-color': VEGETATION,
+        'circle-opacity': 0.14,
+        'circle-blur': 0.65,
+      },
+    }, {
       id: 'src-trees-points', type: 'circle', source: 'src-trees',
       paint: {
-        'circle-radius': 2.6,
-        'circle-color': '#6b7280',
-        'circle-opacity': 0.22,
-        'circle-stroke-color': '#6b7280',
-        'circle-stroke-width': 0.6,
-        'circle-stroke-opacity': 0.35,
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 3.2, 18, 7.5, 20, 10.5],
+        'circle-color': VEGETATION,
+        'circle-opacity': 0.23,
+        'circle-stroke-color': VEGETATION_SECONDARY,
+        'circle-stroke-width': 0.65,
+        'circle-stroke-opacity': 0.4,
+      },
+    }, {
+      id: 'src-trees-crown', type: 'circle', source: 'src-trees',
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 1.8, 18, 4.5, 20, 6.5],
+        'circle-color': VEGETATION_SECONDARY,
+        'circle-opacity': 0.13,
+        'circle-blur': 0.45,
       },
     }] },
     { id: 'metro', data: metro, layers: [{
       id: 'metro-fill', type: 'fill', source: 'src-metro', filter: polygonFilter,
-      paint: { 'fill-color': '#334155', 'fill-opacity': 0.55 },
+      paint: { 'fill-color': WATER, 'fill-opacity': 0.55 },
     }, {
       id: 'metro-outline', type: 'line', source: 'src-metro', filter: polygonFilter,
-      paint: { 'line-color': '#64748b', 'line-width': 1, 'line-opacity': 0.55 },
+      paint: { 'line-color': WATER_SECONDARY, 'line-width': 1, 'line-opacity': 0.55 },
     }, {
       id: 'metro-points', type: 'circle', source: 'src-metro', filter: pointFilter,
-      paint: { 'circle-color': '#334155', 'circle-radius': 2.5, 'circle-opacity': 0.55,
-        'circle-stroke-color': '#64748b', 'circle-stroke-width': 1, 'circle-stroke-opacity': 0.55 },
+      paint: { 'circle-color': WATER, 'circle-radius': 2.5, 'circle-opacity': 0.55,
+        'circle-stroke-color': WATER_SECONDARY, 'circle-stroke-width': 1, 'circle-stroke-opacity': 0.55 },
     }] },
     { id: 'bus-markers', data: scaleBusFootprints(buses), layers: [{
       id: 'bus-markers', type: 'fill', source: 'src-bus-markers', filter: polygonFilter,
       paint: { 'fill-color': busLegend.color, 'fill-opacity': 0.60 },
     }] },
     ...[
-      { id: 'street-lights', data: lights, color: '#94a3b8', radius: 1.5, opacity: 0.55 },
-      { id: 'economic-activity', data: activity, color: '#6b7280', radius: 1.5, opacity: 0.45 },
+      { id: 'street-lights', data: lights, color: URBAN_SECONDARY, radius: 1.5, opacity: 0.55 },
+      { id: 'economic-activity', data: activity, color: EQUIPMENT, radius: 1.5, opacity: 0.45 },
     ].map(({ id, data, color, radius, opacity }): MapAsset => ({
       id, data: toMarkerPoints(data), layers: [{
         id, type: 'circle', source: `src-${id}`,
@@ -266,10 +283,10 @@ export async function loadTacubayaMapAssets(): Promise<readonly [MapAsset[], Map
     { id: 'furniture', data: furniture ?? collection(), layers: [{
       id: 'furniture-outline', type: 'line', source: 'src-furniture',
       filter: ['any', polygonFilter, lineFilter],
-      paint: { 'line-color': '#8b95a8', 'line-width': 0.65, 'line-opacity': 0.3 },
+      paint: { 'line-color': EQUIPMENT_SECONDARY, 'line-width': 0.65, 'line-opacity': 0.3 },
     }, {
       id: 'src-furniture-points', type: 'circle', source: 'src-furniture', filter: pointFilter,
-      paint: { 'circle-color': ACCENT, 'circle-radius': 1.8, 'circle-opacity': 0.5 },
+      paint: { 'circle-color': EQUIPMENT, 'circle-radius': 1.8, 'circle-opacity': 0.5 },
     }] },
   ]
   const withBuildings = (buildings: Collection | undefined, proposed: boolean): MapAsset[] => {
@@ -312,11 +329,12 @@ export async function loadTacubayaMapAssets(): Promise<readonly [MapAsset[], Map
         if (!proposed || asset.id !== stalls.id || !proposedStalls) return asset
         return { ...asset, data: proposedStalls, layers: [
           { id: 'stalls-extrusion', type: 'fill-extrusion', source: 'src-stalls', filter: polygonFilter,
-            paint: { ...buildingPaint, 'fill-extrusion-height': 3.1 } },
+            paint: { ...buildingPaint, 'fill-extrusion-color': EQUIPMENT, 'fill-extrusion-height': 3.1,
+              'fill-extrusion-opacity': 0.94 } },
           { id: 'stalls', type: 'line', source: 'src-stalls', filter: ['any', polygonFilter, lineFilter],
-            paint: { 'line-color': '#737985', 'line-width': 0.85, 'line-opacity': 0.52 } },
+            paint: { 'line-color': EQUIPMENT_SECONDARY, 'line-width': 0.85, 'line-opacity': 0.52 } },
           { id: 'stalls-points', type: 'circle', source: 'src-stalls', filter: pointFilter,
-            paint: { 'circle-color': BUILDING_COLOR, 'circle-radius': 1.5, 'circle-opacity': 0.55 } },
+            paint: { 'circle-color': EQUIPMENT, 'circle-radius': 1.5, 'circle-opacity': 0.55 } },
         ] }
       }),
     ]
@@ -346,10 +364,10 @@ export function addTacubayaInterventions(map: MapLibreMap, zones: Collection | u
         ['!=', ['get', 'category'], 'street_lighting']],
       paint: {
         'fill-color': ['match', ['get', 'category'],
-          'shared_access_spine', '#5e8a82',
-          'transit_wayfinding', '#57738a',
-          'street_lighting', '#998465',
-          '#64796d'],
+          'shared_access_spine', URBAN_SECONDARY,
+          'transit_wayfinding', WATER,
+          'street_lighting', ALERT_SECONDARY,
+          EQUIPMENT],
         'fill-opacity': 0.08,
         'fill-antialias': false,
       },
@@ -357,7 +375,27 @@ export function addTacubayaInterventions(map: MapLibreMap, zones: Collection | u
   }])
 }
 
-export function updateTacubayaCrime(map: MapLibreMap, crime: Collection | undefined): void {
+type CrimeSnapshot = {
+  pedCount: number
+  pedX: Float32Array
+  pedY: Float32Array
+  pedVisualRisk: Uint8Array
+  xToLon: (x: number) => number
+  yToLat: (y: number) => number
+}
+
+export function updateTacubayaCrime(map: MapLibreMap, snapshot: CrimeSnapshot) {
   const source = map.getSource<GeoJSONSource>('src-crime')
-  if (source) source.setData(toMarkerPoints(crime ?? collection()))
+  if (!source) return 0
+  const data = collection()
+  for (let i = 0; i < snapshot.pedCount; i++) {
+    if (snapshot.pedVisualRisk[i] !== CRIME_RISK_MARKER) continue
+    const lng = snapshot.xToLon(snapshot.pedX[i]!)
+    const lat = snapshot.yToLat(snapshot.pedY[i]!)
+    if (!Number.isFinite(lng) || !Number.isFinite(lat)) continue
+    data.features.push({ type: 'Feature', properties: {},
+      geometry: { type: 'Point', coordinates: [lng, lat] } })
+  }
+  source.setData(data)
+  return data.features.length
 }

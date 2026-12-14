@@ -2,6 +2,7 @@
 import maplibregl from 'maplibre-gl'
 import { defineAsyncComponent, onMounted, onUnmounted, ref } from 'vue'
 
+import { CRIME_RISK_MARKER } from '../config'
 import { createTacubayaAgentsLayer } from '../rendering/TacubayaAgentsLayer'
 import {
   addTacubayaInterventions, addTacubayaMapAssets, createTacubayaBasemap, loadTacubayaMapAssets, updateTacubayaCrime,
@@ -42,7 +43,6 @@ onMounted(async () => {
       let styleGeneration = 0
       map.on('style.load', async () => {
         const generation = ++styleGeneration
-        panel.renderer?.attach()
         const loaded = await assets
         if (disposed || generation !== styleGeneration) return
         addTacubayaMapAssets(map, loaded[index] ?? [])
@@ -50,7 +50,7 @@ onMounted(async () => {
         await scenariosReady
         if (disposed || generation !== styleGeneration) return
         const scenario = index === 0 ? scenariosStore.scenarioA : scenariosStore.scenarioB
-        updateTacubayaCrime(map, scenario?.routing?.pedestrian?.crime)
+        panel.renderer?.attach()
         if (index === 1) addTacubayaInterventions(map, scenario?.routing?.interventionZones)
       })
     }
@@ -68,13 +68,22 @@ onMounted(async () => {
       const model = models[index]
       const { map } = panel
       let lastPositions
+      let crimeRefresh = 0
+      let crimeWasVisible = false
       panel.renderer = {
         attach() {
           if (!map.getLayer('agents')) map.addLayer(createTacubayaAgentsLayer(model))
+          updateTacubayaCrime(map, model)
         },
         draw() {
           if (lastPositions === model.pedX) return
           lastPositions = model.pedX
+          const firstExposed = model.pedVisualRisk.indexOf(CRIME_RISK_MARKER)
+          const crimeVisible = firstExposed >= 0 && firstExposed < model.pedCount
+          if ((crimeVisible && crimeRefresh++ % 5 === 0) || crimeVisible !== crimeWasVisible) {
+            updateTacubayaCrime(map, model)
+          }
+          crimeWasVisible = crimeVisible
           map.triggerRepaint()
         },
       }

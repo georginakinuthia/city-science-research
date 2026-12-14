@@ -18,6 +18,7 @@
  */
 
 import {
+  CRIME_RISK_MARKER,
   DEFAULTS,
   ENGAGEMENT,
   FOLLOWING,
@@ -1415,12 +1416,13 @@ export function recomputeAgentParams(sim: Simulation, i: number): void {
 
 const CONGESTION_DENSITY_PER_SQUARE_METER = 1.5
 
-/** Classify the display color using crime proximity and the existing density grid. */
-export function getAgentVisualRisk(
-  sim: Simulation, index: number, crimeProximity = sim.routingCosts?.visualRisk,
-): number {
-  if (!crimeProximity) return 0
-  if (crimeProximity[sim.pedCellIdx[index] ?? -1] === 2) return 2
-  const density = getLocalDensity(sim, index) / sim.metersPerCell ** 2
-  return density >= CONGESTION_DENSITY_PER_SQUARE_METER ? 1 : 0
+export function getAgentLocalDensityPerSquareMeter(sim: Simulation, index: number): number {
+  return getLocalDensity(sim, index) / sim.metersPerCell ** 2
+}
+
+/** Crime color follows the exposure tracker; congestion remains a separate signal. */
+export function getAgentVisualRisk(sim: Simulation, index: number): number {
+  if (!sim.routingCosts?.visualRisk) return 0
+  if (sim.isAgentCrimeExposed(index)) return CRIME_RISK_MARKER
+  return getAgentLocalDensityPerSquareMeter(sim, index) >= CONGESTION_DENSITY_PER_SQUARE_METER ? 1 : 0
 }

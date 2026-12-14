@@ -2,6 +2,7 @@
 import { AccordionRoot } from 'reka-ui'
 import { ref } from 'vue'
 
+import { useModelsStore } from '../stores/models'
 import { useSimulationStore } from '../stores/simulation'
 import DescriptionControl from './DescriptionControl.vue'
 import MapControl from './MapControl.vue'
@@ -12,6 +13,7 @@ import TechnicalControl from './TechnicalControl.vue'
 import TimerWidget from './TimerWidget.vue'
 
 const simStore = useSimulationStore()
+const models = useModelsStore()
 
 // Shared accordion state - default to mode-settings
 const accordionValue = ref('overview')
@@ -42,6 +44,33 @@ const accordionValue = ref('overview')
         </div>
       </div>
     </div>
+
+    <section class="bg-darker text-lighter rounded-lg px-4 py-3 text-sm" aria-labelledby="crime-exposure-heading">
+      <h2 id="crime-exposure-heading" class="mb-1 font-semibold">Mapped crime-risk exposure</h2>
+      <table class="w-full text-left tabular-nums">
+        <thead class="text-light">
+          <tr><th scope="col">Metric</th><th scope="col">A</th><th scope="col">B</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" class="font-normal">Currently exposed</th>
+            <td>{{ models.statsA?.activeExposureCount ?? '—' }}</td>
+            <td>{{ models.statsB?.activeExposureCount ?? '—' }}</td>
+          </tr>
+          <tr>
+            <th scope="row" class="font-normal">Per 100 active agents</th>
+            <td>{{ models.statsA?.exposureRatePer100Agents.toFixed(1) ?? '—' }}</td>
+            <td>{{ models.statsB?.exposureRatePer100Agents.toFixed(1) ?? '—' }}</td>
+          </tr>
+          <tr>
+            <th scope="row" class="font-normal">Total exposure entries</th>
+            <td>{{ models.statsA?.cumulativeExposureEvents ?? '—' }}</td>
+            <td>{{ models.statsB?.cumulativeExposureEvents ?? '—' }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="text-light mt-1 text-xs">Exposure starts when crowds form in mapped risk areas. Entries count visits, including re-entry.</p>
+    </section>
 
     <AccordionRoot
       v-model="accordionValue"

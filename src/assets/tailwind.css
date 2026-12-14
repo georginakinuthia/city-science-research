@@ -34,50 +34,44 @@
   --border-3: 4px;
   --border-4: 6px;
 
-  /* ---------------------------------------------------------------
-   * Official NFI colour system (shared across sibling applications).
-   * Any new colour use should draw from these tokens. See AUDIT note
-   * in the README / commit history for non-conforming call-sites
-   * pending migration.
-   * --------------------------------------------------------------- */
-
+  /* Tacubaya UI colours, mirrored in palette.ts. */
   /* Neutral palette */
   --color-white: #f6f6f6;
   --color-lighter: #f6f6f6;
-  --color-light: #999997;
-  --color-grey: #484847;
-  --color-dark: #1f1f1f;
-  --color-darker: #141414;
+  --color-light: #E3D9F6;
+  --color-grey: #6B7F8F;
+  --color-dark: #28384B;
+  --color-darker: #172331;
   --color-darkest: #000;
 
   /* Accent */
-  --color-accent: #5076ff;
-  --color-nfi-green: #04943c;
+  --color-accent: #A9D8F5;
+  --color-nfi-green: #BFDCC4;
 
   /* Delta / comparison signals
    *   positive = nfi-green, negative = ember burnt orange, neutral = lighter */
-  --color-delta-positive: #04943c;
-  --color-delta-negative: #ff5820;
+  --color-delta-positive: #BFDCC4;
+  --color-delta-negative: #E4573D;
   --color-delta-neutral: #f6f6f6;
 
   /* Gradient-ramp identity colours — sanctioned palette for data
    * visualisation. Names match the ramp catalogue in the sibling app. */
-  --color-deep-blue: #120db3;
-  --color-aurora: #e344a3;
-  --color-earth: #86370d;
-  --color-forest: #7cc715;
-  --color-ember: #ff5820;
-  --color-emerald: #3cb28d;
-  --color-amethyst: #6c52ff;
-  --color-sunset: #ed6353;
-  --color-solar: #faff44;
-  --color-ice: #d6dfff;
+  --color-deep-blue: #28384B;
+  --color-aurora: #8A6BBE;
+  --color-earth: #6B7F8F;
+  --color-forest: #4F8F73;
+  --color-ember: #E4573D;
+  --color-emerald: #BFDCC4;
+  --color-amethyst: #8A6BBE;
+  --color-sunset: #E4573D;
+  --color-solar: #A9D8F5;
+  --color-ice: #E3D9F6;
 
   /* Domain-specific extensions — outside the core brand palette, reserved
    * for semantic uses where no brand colour fits (e.g. Hall's proxemic
    * zone traffic-light). Use sparingly and with justification. */
-  --color-proxemic-personal: #f7cb15;
-  --color-proxemic-intimate: #bf211e;
+  --color-proxemic-personal: #F7C6B6;
+  --color-proxemic-intimate: #E4573D;
 }
 
 /* Form controls do not inherit font by default — force them to pick up

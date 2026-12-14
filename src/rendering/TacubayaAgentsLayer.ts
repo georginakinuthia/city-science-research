@@ -1,3 +1,4 @@
+import { ALERT } from '../assets/palette'
 import type { CustomLayerInterface, CustomRenderMethodInput } from 'maplibre-gl'
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, Camera, DynamicDrawUsage, NoToneMapping,
@@ -6,6 +7,8 @@ import {
 
 import { TACUBAYA_CROWD } from '../config'
 import type { SimView } from '../sim/SimView'
+
+const alertRgb = [1, 3, 5].map((start) => parseInt(ALERT.slice(start, start + 2), 16).toFixed(1))
 
 const CORE_RADIUS = 1.5
 const HALO_RADIUS = 3.5
@@ -42,14 +45,16 @@ function makeMaterial(radius: number, halo: boolean): ShaderMaterial {
         float edge = max(fwidth(r), 0.001);
         float alpha = halo ? 1.0 - smoothstep(0.0, 1.0, r)
           : 1.0 - smoothstep(1.0 - edge, 1.0, r);
-        vec3 color = mix(vec3(1.0), vec3(255.0, 59.0, 48.0) / 255.0, vDanger);
+        vec3 color = mix(vec3(1.0), vec3(${alertRgb.join(', ')}) / 255.0, vDanger);
         gl_FragColor = vec4(color, alpha * opacity);
       }
     `,
   })
 }
 
-export function createTacubayaAgentsLayer(sim: SimView): CustomLayerInterface {
+type AgentRenderState = Pick<SimView, 'pedCount' | 'pedX' | 'pedY' | 'pedVisualRisk' | 'xToLon' | 'yToLat'>
+
+export function createTacubayaAgentsLayer(sim: AgentRenderState): CustomLayerInterface {
   let draw: (matrix?: CustomRenderMethodInput['defaultProjectionData']['mainMatrix']) => void = () => {}
   let dispose: () => void = () => {}
 

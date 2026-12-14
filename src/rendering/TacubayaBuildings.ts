@@ -1,3 +1,4 @@
+import { URBAN_SECONDARY } from '../assets/palette'
 import type { Feature, FeatureCollection, Geometry, Polygon } from 'geojson'
 import { MercatorCoordinate, type CustomLayerInterface } from 'maplibre-gl'
 import {
@@ -59,7 +60,7 @@ export function createTacubayaBuildingEdges(data: FeatureCollection<Geometry>): 
       const translation = new Matrix4().makeTranslation(origin.x, origin.y, origin.z)
       const geometry = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(positions, 3))
       const material = new LineBasicMaterial({
-        color: '#7b8190', transparent: true, opacity: 0.20, depthWrite: false,
+        color: URBAN_SECONDARY, transparent: true, opacity: 0.14, depthWrite: false,
       })
       const edges = new LineSegments(geometry, material)
       edges.frustumCulled = false
