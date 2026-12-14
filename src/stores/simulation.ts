@@ -2,8 +2,8 @@ import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 
 import { TIMING } from '../config'
-import { recordFrame } from './perfProfiler'
 import { useModelsStore } from './models'
+import { recordFrame } from './perfProfiler'
 
 /**
  * Simulation store — thin proxy over the worker-owned Simulation loop.

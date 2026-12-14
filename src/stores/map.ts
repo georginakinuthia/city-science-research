@@ -184,13 +184,6 @@ export const useMapStore = defineStore('map', () => {
 
         const centerArray: [number, number] = [center.lng || center[0], center.lat || center[1]]
 
-        console.info('Syncing A→B:', {
-          center: centerArray,
-          zoom: zoomVal,
-          bearing: bearingVal,
-          pitch: pitchVal,
-          duration,
-        })
 
         mapB.value.setCenter(centerArray)
         mapB.value.setZoom(zoomVal, { duration })
@@ -205,13 +198,6 @@ export const useMapStore = defineStore('map', () => {
 
         const centerArray: [number, number] = [center.lng || center[0], center.lat || center[1]]
 
-        console.info('Syncing B→A:', {
-          center: centerArray,
-          zoom: zoomVal,
-          bearing: bearingVal,
-          pitch: pitchVal,
-          duration,
-        })
 
         mapA.value.setCenter(centerArray)
         mapA.value.setZoom(zoomVal, { duration })

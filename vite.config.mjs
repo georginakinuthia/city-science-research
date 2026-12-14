@@ -1,14 +1,16 @@
+import { readdirSync } from 'node:fs'
+
 import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
-import { readdirSync } from 'node:fs'
 import { fileURLToPath, URL } from 'url'
 import { defineConfig } from 'vite'
 import svgLoader from 'vite-svg-loader'
 
 // https://vitejs.dev/config/
 export default defineConfig(({ command }) => {
+  const repository = process.env.GITHUB_REPOSITORY?.split('/')[1] ?? 'city-science-research'
   return {
-    base: command === 'build' ? '/city-science-research/' : '/',
+    base: command === 'build' ? `/${repository}/` : '/',
     define: {
       __SCENARIO_FILES__: JSON.stringify(Object.fromEntries(['scenarioA', 'scenarioB'].map((folder) =>
         [folder, readdirSync(new URL(`./public/${folder}/`, import.meta.url))],

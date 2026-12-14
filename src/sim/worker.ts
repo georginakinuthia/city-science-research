@@ -14,11 +14,11 @@
 import type { FeatureCollection, Geometry } from 'geojson'
 
 import { TACUBAYA_CROWD } from '../config'
-import { getAgentVisualRisk } from './agentBehavior'
 import { type NodeState, spawnFromNodes } from '../stores/geo'
+import { getAgentVisualRisk } from './agentBehavior'
 import { setBehaviorParams } from './agentBehavior'
-import { ScenarioContainer } from './scenarioGen'
 import { makeGradientU32 } from './colors'
+import { ScenarioContainer } from './scenarioGen'
 import type { SimSnapshot } from './SimSnapshot'
 import {
   ENGAGEMENT_SHOPPING,

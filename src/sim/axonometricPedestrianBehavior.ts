@@ -1,7 +1,7 @@
 import type { FeatureCollection, Geometry } from 'geojson'
 
 import { featureMask, type RoutingData } from '../stores/geo'
-import { interventionSpineAxis, INTERVENTION_RULES } from './scenarioBInterventions'
+import { INTERVENTION_RULES,interventionSpineAxis } from './scenarioBInterventions'
 
 const SCENARIO_B_CORRIDORS = [
   [[-99.1879, 19.40235], [-99.1869, 19.40255], [-99.1858, 19.40275]],

@@ -1,19 +1,18 @@
-import { applyPedestrianAxonometricSteering, computeAxonometricPedestrianVariables } from '../../sim/axonometricPedestrianBehavior'
 import { featureCollection, lineString, multiLineString, point, polygon } from '@turf/turf'
-import { classifyInterventionFeature, interventionSpineAxis, type InterventionZones } from '../../sim/scenarioBInterventions'
 import type { FeatureCollection, Geometry } from 'geojson'
 import { describe, expect, it } from 'vitest'
 
+import { applyPedestrianAxonometricSteering, computeAxonometricPedestrianVariables } from '../../sim/axonometricPedestrianBehavior'
+import { classifyInterventionFeature, interventionSpineAxis, type InterventionZones } from '../../sim/scenarioBInterventions'
 import { ScenarioContainer } from '../../sim/scenarioGen'
-
 import {
   applyCrimeInterventions,
   buildNodesFromCollection,
   buildPedestrianGrid,
   buildRoutingCosts,
-  enrichZebraCrossings,
   computeNodeDistanceField,
   computeShortestPath,
+  enrichZebraCrossings,
   featureMask,
   MinHeap,
   polygonizeBlocks,

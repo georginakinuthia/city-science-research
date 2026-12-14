@@ -32,9 +32,6 @@ import {
   type RoutingCosts,
   type RoutingData,
 } from '../stores/geo'
-import { computeAxonometricPedestrianVariables } from './axonometricPedestrianBehavior'
-import type { ScenarioContainer } from './scenarioGen'
-
 // Pure per-agent functions. Module-scoped params are installed via
 // `setBehaviorParams` in the Pinia adapter (main thread) or by the worker.
 import {
@@ -44,6 +41,8 @@ import {
   getMinAgentSpacing,
   initialiseAgent as pureInitialiseAgent,
 } from './agentBehavior'
+import { computeAxonometricPedestrianVariables } from './axonometricPedestrianBehavior'
+import type { ScenarioContainer } from './scenarioGen'
 import type { SerializedSpawnNode, SerializedSpawnSpec } from './workerProtocol'
 
 // ─────────────────────────────────────────────────────────────────────

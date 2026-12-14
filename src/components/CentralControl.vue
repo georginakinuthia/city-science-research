@@ -24,7 +24,11 @@ const accordionValue = ref('overview')
     id="controls-pane"
     class="flex h-full w-full flex-col items-stretch gap-1.5 overflow-x-hidden overflow-y-auto"
   >
-    <TimerWidget :store="simStore" />
+    <TimerWidget
+      v-model:indefinite-mode="simStore.isIndefiniteMode"
+      v-model:fast-mode="simStore.isFastMode"
+      :store="simStore"
+    />
 
     <!-- Intro — always visible -->
     <div class="bg-dark w-full rounded-lg">

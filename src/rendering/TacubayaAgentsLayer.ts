@@ -1,10 +1,10 @@
-import { ALERT } from '../assets/palette'
 import type { CustomLayerInterface, CustomRenderMethodInput } from 'maplibre-gl'
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, Camera, DynamicDrawUsage, NoToneMapping,
   Points, Scene, ShaderMaterial, WebGLRenderer,
 } from 'three'
 
+import { ALERT } from '../assets/palette'
 import { TACUBAYA_CROWD } from '../config'
 import type { SimView } from '../sim/SimView'
 

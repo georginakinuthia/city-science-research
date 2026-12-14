@@ -9,9 +9,11 @@ const mapStore = useMapStore()
 <template>
   <ul class="map-legend" aria-label="Map legend">
     <li v-for="item in TACUBAYA_LEGEND" :key="item.id">
-      <button type="button" class="legend-item" :aria-pressed="mapStore.layerVisibility[item.id]"
+      <button
+type="button" class="legend-item" :aria-pressed="mapStore.layerVisibility[item.id]"
         @click="mapStore.toggleLayer(item.id)">
-        <span class="legend-swatch" :class="{ 'bus-swatch': item.id === 'buses', 'tree-swatch': item.id === 'trees' }" aria-hidden="true"
+        <span
+class="legend-swatch" :class="{ 'bus-swatch': item.id === 'buses', 'tree-swatch': item.id === 'trees' }" aria-hidden="true"
           :style="{ borderColor: item.color, backgroundColor: item.id === 'buses' ? item.color : item.id === 'trees' ? `${VEGETATION}38` : undefined }"></span>
         {{ item.label }}
       </button>

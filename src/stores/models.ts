@@ -9,7 +9,6 @@ import { parseColorU32 } from '../sim/colors'
 import type { SimView } from '../sim/SimView'
 import { SimWorkerClient } from '../sim/workerClient'
 import type { StatsUpdateMessage } from '../sim/workerProtocol'
-
 import { useBehaviorStore } from './behavior'
 import { computePatchesWidth } from './geo'
 import { type NodeState, type ScenarioContainer } from './scenarios'

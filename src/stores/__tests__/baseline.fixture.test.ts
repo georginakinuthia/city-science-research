@@ -7,8 +7,8 @@ import { bbox, bboxPolygon, buffer, featureCollection, point } from '@turf/turf'
 import { describe, expect, it } from 'vitest'
 
 import { GEOMETRY } from '../../config'
-import { Simulation } from '../../sim/Simulation'
 import { ScenarioContainer } from '../../sim/scenarioGen'
+import { Simulation } from '../../sim/Simulation'
 import { buildNodesFromCollection, computePatchesWidth, type ScenarioData } from '../geo'
 
 const scenarioData: ScenarioData = {

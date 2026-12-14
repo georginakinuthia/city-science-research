@@ -22,8 +22,8 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { spawnFromNodes } from '../../stores/geo'
 import type { NodeState } from '../../stores/geo'
+import { spawnFromNodes } from '../../stores/geo'
 
 /**
  * Seeded LCG (numerical recipes constants) — good enough for test

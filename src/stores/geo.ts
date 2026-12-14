@@ -8,8 +8,8 @@ import type {
 
 import { CRIME_PROXIMITY_METERS, CRIME_RISK_MARKER, CROSSING, GEOMETRY, WGS84 } from '../config'
 import {
-  INTERVENTION_CATEGORIES, INTERVENTION_RULES, MAX_ROUTE_BONUS, MIN_CRIME_WEIGHT, type InterventionZones,
-} from '../sim/scenarioBInterventions'
+  INTERVENTION_CATEGORIES, INTERVENTION_RULES, type InterventionZones,
+MAX_ROUTE_BONUS, MIN_CRIME_WEIGHT, } from '../sim/scenarioBInterventions'
 
 /** Places display markers on features without changing the simulation geometry. */
 export function toMarkerPoints(collection: FeatureCollection<Geometry>): FeatureCollection<Point> {

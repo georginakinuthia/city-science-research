@@ -1,9 +1,10 @@
-import { URBAN_SECONDARY } from '../assets/palette'
 import type { Feature, FeatureCollection, Geometry, Polygon } from 'geojson'
-import { MercatorCoordinate, type CustomLayerInterface } from 'maplibre-gl'
+import { type CustomLayerInterface,MercatorCoordinate } from 'maplibre-gl'
 import {
   BufferGeometry, Camera, Float32BufferAttribute, LineBasicMaterial, LineSegments, Matrix4, Scene, WebGLRenderer,
 } from 'three'
+
+import { URBAN_SECONDARY } from '../assets/palette'
 
 const MARKET_EAVES_METERS = 6
 

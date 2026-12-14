@@ -10,7 +10,6 @@
  */
 
 import type { RoutingData } from '../stores/geo'
-
 import type { BehaviorParams } from './agentBehavior'
 import type { SimSnapshot } from './SimSnapshot'
 

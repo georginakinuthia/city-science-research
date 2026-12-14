@@ -1,9 +1,9 @@
 import { createExpression, validateStyleMin } from '@maplibre/maplibre-gl-style-spec'
-import { createPinia } from 'pinia'
 import type { CustomLayerInterface, LayerSpecification, MapOptions, StyleSpecification } from 'maplibre-gl'
+import { createPinia } from 'pinia'
 import type { Points, Scene, ShaderMaterial } from 'three'
-import { createApp } from 'vue'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { createApp } from 'vue'
 
 const { maps, models, scenarios, simulation, snapshots, render, readLayer, TestMap } = vi.hoisted(() => {
   const render = vi.fn()

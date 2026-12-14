@@ -7,7 +7,7 @@ import {
   URBAN, URBAN_SECONDARY, VEGETATION, VEGETATION_SECONDARY, WATER, WATER_SECONDARY,
 } from '../assets/palette'
 import { CRIME_RISK_MARKER, TACUBAYA_BUILDING_FILE, TACUBAYA_LEGEND } from '../config'
-import { createTacubayaBuildingEdges, tacubayaMarket, TACUBAYA_MARKET_PART_IDS } from '../rendering/TacubayaBuildings'
+import { createTacubayaBuildingEdges, TACUBAYA_MARKET_PART_IDS,tacubayaMarket } from '../rendering/TacubayaBuildings'
 import { toMarkerPoints } from '../stores/geo'
 import { fetchOptionalMapLayer, fetchScenarioBStalls } from '../stores/scenarios'
 

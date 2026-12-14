@@ -35,7 +35,6 @@ import {
 import { type OrcaAgent, type OrcaParams, solveORCA } from '../models/orca'
 import { DemographicProfile, requiresStepFree } from '../stores/geo'
 import { applyPedestrianAxonometricSteering } from './axonometricPedestrianBehavior'
-
 import {
   type AdvanceResult,
   DEG_TO_RAD,

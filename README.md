@@ -1,18 +1,35 @@
-# Buen Camino: Tacubaya Pedestrian ABM (CDMX)
+# Buen Camino: Plaza Tacubaya Pedestrian ABM
 
-[![Launch Live Simulation](https://img.shields.io/badge/▶_Launch_Live_Simulation-GitHub_Pages-2ea44f?style=for-the-badge)](https://georginakinuthia.github.io/city-science-research/)
+Developed under the **Norman Foster Institute (NFI)** as part of the Buen Camino
+project. The official repository is
+[Norman-Foster-Institute/buen-camino-abm](https://github.com/Norman-Foster-Institute/buen-camino-abm).
+A [public simulation preview](https://georginakinuthia.github.io/city-science-research/)
+is hosted on the personal mirror.
 
-[![Tacubaya Pedestrian ABM Preview](public/preview.png)](https://georginakinuthia.github.io/city-science-research/)
+The agent-based model compares two layouts at the Plaza Tacubaya transit hub in
+Mexico City. **Scenario A** represents the baseline. **Scenario B** represents a
+proposed redesign with shared-access corridors, transit connections, organized
+market stalls, and off-spine spaces for waiting and recreation.
 
-Agent-based pedestrian microsimulation for the Tacubaya transit hub in Mexico City (CDMX). The model combines multinomial logit (MNL) route choice (Antonini et al. 2006) with ORCA collision avoidance (van den Berg et al. 2011) and Weidmann speed-density relationships to simulate how urban design interventions—sidewalk widening, vendor formalization, shaded canopies, and step-free thresholds—shape pedestrian flow, spatial comfort, and accessibility for vulnerable personas (female commuters, caregivers, elderly, and mobility-impaired pedestrians).
+The current release uses the Tacubaya palette, layered vegetation canopies, and
+live counts of crowd-activated exposure to mapped crime risk. The Scenario A
+exporter produces a one-minute 1080p zoom from the plaza to Cerrada Rufina and
+Calle Arquitecto Carlos Lazo.
 
-- **Live Simulation**: https://georginakinuthia.github.io/city-science-research/
-- **Repository**: https://github.com/georginakinuthia/city-science-research
+### Model assumptions and limitations
+
+Both scenarios use the same demand controls. Agents make local route choices,
+slow in dense crowds, and use reciprocal collision avoidance. Scenario B adds
+design-specific corridor steering, dwell locations, and changes to walking pace
+and local capacity. The simulation simplifies geometry, demand, and pedestrian
+behavior. Its results support comparison under the chosen inputs. The crime-risk
+metric records simulated exposure to mapped risk areas after crowding activates
+it. It does not estimate observed incidents or predict individual safety.
 
 ## Getting Started
 
 ```bash
-npm install
+npm ci
 npm run dev        # start dev server
 ```
 
@@ -23,6 +40,7 @@ npm run build      # type-check + production build
 npm run preview    # preview production build
 npm run test       # run tests (Vitest)
 npm run typecheck  # vue-tsc type checking
+npm run lint:check # ESLint and Stylelint without changing files
 npm run lint       # ESLint + auto-fix
 npm run format     # Prettier check
 ```
@@ -73,6 +91,13 @@ npm run export:scenario-a-zoom -- --input recording.mp4
 Set `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` to use an installed Google Chrome, or
 `FFMPEG=/path/to/ffmpeg` to select an FFmpeg executable outside PATH.
 A completed export replaces an earlier file at the same path.
+
+## CI and deployment
+
+Pushes to `main` run type checking, ESLint, Stylelint, tests, and a production
+build on Node 24. The public mirror deploys to GitHub Pages. Other repositories
+can deploy by enabling GitHub Actions as their Pages source and setting the
+repository variable `ENABLE_GITHUB_PAGES` to `true`.
 
 ## Tech Stack
 

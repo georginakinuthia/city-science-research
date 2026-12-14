@@ -17,11 +17,11 @@ const { values } = parseArgs({
 })
 
 if (values.help) {
-  console.log(`Capture: npm run export:scenario-a-zoom -- [--speed 1.5]
+  process.stdout.write(`Capture: npm run export:scenario-a-zoom -- [--speed 1.5]
          90 simulated seconds at 1.5× produces a 60-second video.
 Trim:    npm run export:scenario-a-zoom -- --input recording.mp4 [--crop width:height:x:y]
 Output:  exports/scenario-a-rufina-carlos-lazo-0130.mp4 (capture)
-         exports/scenario-a-0130.mp4 (trim)`)
+         exports/scenario-a-0130.mp4 (trim)\n`)
 } else {
   try {
     await main()
@@ -54,7 +54,7 @@ async function main() {
     else await capture(video, frameCount)
     const details = verifyVideo(video, values.input ? undefined : frameCount)
     await rename(video, output)
-    console.log(`Saved ${relative(process.cwd(), output)} (${details}).`)
+    process.stdout.write(`Saved ${relative(process.cwd(), output)} (${details}).\n`)
   } finally {
     await rm(temporary, { recursive: true, force: true })
   }
@@ -126,7 +126,7 @@ async function capture(output, frameCount) {
       if (index === 0 && exposedCount !== 0) throw new Error('Crime exposure must be zero in the first frame.')
       const { data } = await session.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true })
       await writeFile(join(dirname(output), `frame-${String(index).padStart(4, '0')}.png`), data, 'base64')
-      if (index === 0 || (index + 1) % 100 === 0) console.log(`Captured ${index + 1}/${frameCount} frames · ${exposedCount} currently exposed`)
+      if (index === 0 || (index + 1) % 100 === 0) process.stdout.write(`Captured ${index + 1}/${frameCount} frames · ${exposedCount} currently exposed\n`)
     }
   } finally {
     try {
@@ -136,7 +136,7 @@ async function capture(output, frameCount) {
     }
   }
 
-  console.log('Encoding 1080p MP4…')
+  process.stdout.write('Encoding 1080p MP4…\n')
   const { done } = startEncoder([
     '-framerate', String(FPS), '-start_number', '0', '-i', join(dirname(output), 'frame-%04d.png'),
     '-frames:v', String(frameCount), ...encodeArgs(output),

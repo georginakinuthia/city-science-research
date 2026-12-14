@@ -12,12 +12,14 @@ import { SwitchRoot, SwitchThumb } from 'reka-ui'
 
 import nfiLogoSrc from '../assets/00_Logo_White_Block.png'
 
-const props = defineProps({
+defineProps({
   store: {
     type: Object,
     required: true,
   },
 })
+const indefiniteMode = defineModel('indefiniteMode', { type: Boolean, required: true })
+const fastMode = defineModel('fastMode', { type: Boolean, required: true })
 </script>
 
 <template>
@@ -49,7 +51,7 @@ const props = defineProps({
             class="h-5 w-5 transition-colors"
             :class="store.isIndefiniteMode ? 'text-light' : 'text-lighter'"
           />
-          <SwitchRoot v-model="store.isIndefiniteMode" class="switch-root">
+          <SwitchRoot v-model="indefiniteMode" class="switch-root">
             <SwitchThumb class="switch-thumb" />
           </SwitchRoot>
           <ArrowRepeatAll20Regular
@@ -63,7 +65,7 @@ const props = defineProps({
             class="h-6 w-6 transition-colors"
             :class="store.isFastMode ? 'text-light' : 'text-lighter'"
           />
-          <SwitchRoot v-model="store.isFastMode" class="switch-root">
+          <SwitchRoot v-model="fastMode" class="switch-root">
             <SwitchThumb class="switch-thumb" />
           </SwitchRoot>
           <AnimalRabbit20Regular

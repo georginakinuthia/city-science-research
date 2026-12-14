@@ -22,9 +22,9 @@ import {
   computeShortestPath,
   enrichZebraCrossings,
   featureMask,
+  type GridLike,
   interventionOverlap,
   polygonizeBlocks,
-  type GridLike,
   toMarkerPoints,
 } from './geo'
 
