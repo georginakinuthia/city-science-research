@@ -35,3 +35,6 @@ temp/
 # Local video exports
 /exports/
 *.mp4
+
+# Raw source data (kept on this machine only)
+/data/raw/
