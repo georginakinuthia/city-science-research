@@ -1,0 +1,49 @@
+{
+  "crime": {
+    "rows_read": 1415763,
+    "dropped_outside_site": 1339219,
+    "inside_site_all_types": 1775,
+    "dropped_no_location": 74769,
+    "kept": 732,
+    "kept_distinct_events": 687,
+    "h3_cells": 202,
+    "years_case_opened": [
+      "2019",
+      "2020",
+      "2021",
+      "2022",
+      "2023",
+      "2024"
+    ],
+    "largest_types_inside_site_not_used": {
+      "VIOLENCIA FAMILIAR": 122,
+      "ROBO DE OBJETOS": 81,
+      "FRAUDE": 81,
+      "ABUSO SEXUAL": 74,
+      "ROBO A PASAJERO / CONDUCTOR DE VEHICULO CON VIOLENCIA": 53,
+      "ROBO A NEGOCIO CON VIOLENCIA": 44,
+      "DAÑO EN PROPIEDAD AJENA CULPOSA POR TRÁNSITO VEHICULAR A AUTOMOVIL": 35,
+      "ROBO DE OBJETOS DEL INTERIOR DE UN VEHICULO": 32,
+      "NARCOMENUDEO POSESION SIMPLE": 29,
+      "ABUSO DE AUTORIDAD Y USO ILEGAL DE LA FUERZA PUBLICA": 29,
+      "PERDIDA DE LA VIDA POR OTRAS CAUSAS": 26,
+      "ROBO A NEGOCIO SIN VIOLENCIA": 24,
+      "DAÑO EN PROPIEDAD AJENA INTENCIONAL": 21,
+      "ROBO DE ACCESORIOS DE AUTO": 21,
+      "DESOBEDIENCIA Y RESISTENCIA DE PARTICULARES": 16
+    }
+  },
+  "street_fronts": {
+    "touching_site": 111,
+    "surveyed": 100,
+    "public_lighting": 75,
+    "semi_fixed_stalls": 32,
+    "mobile_vendors": 34,
+    "trees": 48,
+    "ramps": 60,
+    "sidewalk": 98,
+    "pedestrian_crossing": 83,
+    "pedestrian_signal": 17,
+    "public_transport": 48
+  }
+}

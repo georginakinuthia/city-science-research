@@ -38,3 +38,8 @@ temp/
 
 # Raw source data (kept on this machine only)
 /data/raw/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
