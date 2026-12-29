@@ -74,6 +74,11 @@ const accordionValue = ref('overview')
         </tbody>
       </table>
       <p class="text-light mt-1 text-xs">Exposure starts when crowds form in mapped risk areas. Entries count visits, including re-entry.</p>
+      <p class="text-light mt-1 text-xs">
+        Crime data: 732 reported records inside the site, from cases opened January 2019 to September 2024
+        (Mexico City prosecutor, FGJ). Shown as counts in small hexagons. INEGI estimates that 92.6&ndash;94.7% of
+        crime in Mexico City is never reported or never investigated (ENVIPE 2026, 90% interval).
+      </p>
     </section>
 
     <AccordionRoot

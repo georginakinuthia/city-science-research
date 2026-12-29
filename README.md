@@ -26,6 +26,14 @@ behavior. Its results support comparison under the chosen inputs. The crime-risk
 metric records simulated exposure to mapped risk areas after crowding activates
 it. It does not estimate observed incidents or predict individual safety.
 
+### Crime data
+
+The crime layer uses 732 reported records inside the study area, from cases opened between January 2019
+and September 2024 (Mexico City prosecutor, FGJ). They are published only as counts in small hexagons.
+INEGI estimates that 92.6–94.7% of crime in Mexico City is never reported or never investigated
+(ENVIPE 2026, table 3.3, 90% interval). That estimate covers the whole city, not Tacubaya. Sources,
+filters, and known gaps are listed in [data/README.md](data/README.md).
+
 ## Getting Started
 
 ```bash
