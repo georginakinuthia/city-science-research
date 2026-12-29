@@ -11,6 +11,7 @@
     "lint:check": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --max-warnings 0 && stylelint 'src/**/*.css'",
     "format": "prettier --check . --ignore-path .gitignore",
     "test": "vitest run",
+    "batch": "node scripts/batch-runs.mjs",
     "export:scenario-a-zoom": "node scripts/export-scenario-a-zoom.mjs"
   },
   "dependencies": {
